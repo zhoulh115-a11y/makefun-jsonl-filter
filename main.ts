@@ -36,9 +36,16 @@ function linePasses(data, start, end) {
 }
 
 function main() {
+  // Pick the input deterministically: readdir order is unspecified, so
+  // sort the .in names before taking the first. Fail loudly when there is
+  // no input file rather than crashing on an undefined name below.
   const names = fs
     .readdirSync(INPUT_DIR)
-    .filter((name) => name.endsWith(".in"));
+    .filter((name) => name.endsWith(".in"))
+    .sort();
+  if (names.length === 0) {
+    throw new Error("no .in file found in " + INPUT_DIR);
+  }
   const inputName = names[0];
   const id = inputName.slice(0, inputName.length - 3);
   const data = fs.readFileSync(path.join(INPUT_DIR, inputName));
