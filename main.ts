@@ -13,6 +13,7 @@ const INPUT_DIR = "/input";
 const OUTPUT_DIR = "/output";
 const LF = 0x0a;
 const OPEN_BRACE = 0x7b; // '{'
+const CLOSE_BRACE = 0x7d; // '}'
 
 function isJsonSpaceByte(b) {
   // JSON white space is space, tab, CR, LF. LF never occurs inside a line
@@ -21,11 +22,15 @@ function isJsonSpaceByte(b) {
 }
 
 function linePasses(data, start, end) {
-  // Cheap gate: a line can only be an object when its first byte that is
-  // not JSON white space is '{'. Everything else is dropped unparsed.
+  // Cheap gates: a line can only be an object when its first byte that is
+  // not JSON white space is '{' and its last such byte is '}'. Anything
+  // else is dropped unparsed; survivors are verified with JSON.parse.
   let i = start;
   while (i < end && isJsonSpaceByte(data[i])) i += 1;
   if (i >= end || data[i] !== OPEN_BRACE) return false;
+  let j = end - 1;
+  while (j > i && isJsonSpaceByte(data[j])) j -= 1;
+  if (data[j] !== CLOSE_BRACE) return false;
   let value;
   try {
     value = JSON.parse(data.toString("utf8", start, end));
